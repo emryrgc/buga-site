@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buga — Bağımsız Oyun Stüdyosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0A0A; --bg-2:#141010; --panel:#1A1313;
+    --ink:#F5EDED; --muted:#9A8A8A; --line:rgba(255,255,255,.09);
+    --red:#FF2E2E; --red-bright:#FF4D4D; --red-deep:#A60E0E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  .wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:linear-gradient(to bottom,rgba(10,10,10,.92),rgba(10,10,10,.55));border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+  .brand .dot{width:11px;height:11px;border-radius:2px;background:var(--red);box-shadow:0 0 10px var(--red),0 0 20px rgba(255,46,46,.55);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.78)}}
+  .brand .name{font-family:'Press Start 2P';font-weight:400;font-size:17px;color:var(--red-bright)}
+  .nav-links{display:flex;gap:6px;align-items:center}
+  .nav-links a{font-size:13px;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:999px;transition:color .2s,background .2s}
+  .nav-links a:hover{color:var(--ink);background:rgba(255,46,46,.10)}
+  .nav-links a.current{color:var(--red-bright)}
+
+  /* hero */
+  header.hero{padding:96px 0 74px;text-align:center}
+  .eyebrow{font-family:'Press Start 2P';font-size:10px;letter-spacing:1px;color:var(--red);display:inline-block;margin-bottom:34px;border:1px solid rgba(255,46,46,.35);border-radius:999px;padding:9px 16px 7px;background:rgba(255,46,46,.07)}
+  .hero h1{font-family:'Press Start 2P';font-weight:400;font-size:clamp(44px,12vw,104px);line-height:1;letter-spacing:2px;background:linear-gradient(180deg,var(--red-bright) 0%,var(--red) 55%,var(--red-deep) 120%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 30px;text-shadow:0 0 40px rgba(255,46,46,.25)}
+  .hero p{max-width:600px;margin:0 auto 38px;color:var(--muted);font-size:18px}
+  .hero p b{color:var(--ink);font-weight:600}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{font-family:'Space Grotesk';font-weight:500;font-size:15px;cursor:pointer;padding:14px 26px;border-radius:12px;text-decoration:none;border:1px solid transparent;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s;display:inline-flex;align-items:center;gap:9px}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--red);color:#0A0A0A;font-weight:700;box-shadow:0 8px 30px rgba(255,46,46,.35)}
+  .btn-primary:hover{box-shadow:0 10px 40px rgba(255,46,46,.55);transform:translateY(-2px)}
+  .btn-ghost{background:rgba(255,255,255,.03);border-color:rgba(255,46,46,.3);color:var(--ink)}
+  .btn-ghost:hover{background:rgba(255,46,46,.10);border-color:var(--red)}
+
+  /* page head (alt sayfalar) */
+  .page-head{padding:84px 0 26px;text-align:center}
+  .page-head h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(34px,7vw,58px);letter-spacing:-1px;margin-bottom:12px}
+  .page-head p{color:var(--muted);max-width:540px;margin:0 auto;font-size:16px}
+
+  /* games */
+  section.games{padding:30px 0 110px}
+  .games-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+  .games-head h2{font-family:'Space Grotesk';font-weight:700;font-size:34px;letter-spacing:-.5px}
+  .games-head .sub{color:var(--muted);font-size:14px}
+  .tabs{display:inline-flex;gap:6px;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:6px;position:relative}
+  .tab{font-family:'Space Grotesk';font-weight:500;font-size:14px;color:var(--muted);cursor:pointer;padding:11px 20px;border:none;background:transparent;border-radius:9px;transition:color .2s;position:relative;white-space:nowrap}
+  .tab .count{font-size:11px;opacity:.7;margin-left:6px}
+  .tab.active{color:#0A0A0A}
+  .tab-bg{position:absolute;inset:6px auto 6px 6px;width:0;border-radius:9px;z-index:0;background:var(--red);transition:transform .28s cubic-bezier(.4,1.2,.5,1),width .28s cubic-bezier(.4,1.2,.5,1)}
+  .tab span{position:relative;z-index:1}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-6px);border-color:rgba(255,46,46,.45);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  .thumb{aspect-ratio:16/10;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .thumb .glyph{font-size:64px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5));transition:transform .35s}
+  .card:hover .thumb .glyph{transform:scale(1.12) rotate(-4deg)}
+  .thumb .cover{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;padding:8px;transition:transform .35s}
+  .card:hover .thumb .cover{transform:scale(1.08)}
+  .badge{position:absolute;top:12px;left:12px;z-index:2;font-family:'Press Start 2P';font-size:8px;letter-spacing:.5px;padding:7px 9px 5px;border-radius:6px}
+  .badge.soon{background:transparent;border:1px solid var(--red);color:var(--red-bright)}
+  .badge.out{background:var(--red);color:#0A0A0A}
+  .card-body{padding:20px;flex:1;display:flex;flex-direction:column}
+  .card-body h3{font-family:'Space Grotesk';font-weight:700;font-size:20px;margin-bottom:8px}
+  .card-body p{color:var(--muted);font-size:14px;flex:1;margin-bottom:16px}
+  .tags{display:flex;gap:7px;flex-wrap:wrap}
+  .pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* contact empty */
+  .contact-empty{max-width:520px;margin:24px auto 90px;text-align:center;border:1px dashed var(--line);border-radius:18px;padding:54px 28px}
+  .contact-empty .ico{font-size:46px;margin-bottom:18px}
+  .contact-empty h3{font-family:'Space Grotesk';font-weight:700;font-size:22px;margin-bottom:8px}
+  .contact-empty p{color:var(--muted);font-size:15px}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:46px 0;color:var(--muted)}
+  .foot-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+  .foot-brand{font-family:'Press Start 2P';font-size:18px;color:var(--red-bright)}
+  .foot-links{display:flex;gap:20px;flex-wrap:wrap}
+  .foot-links a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .2s}
+  .foot-links a:hover{color:var(--red-bright)}
+
+  /* dart oyunu arkaplan (sprite) */
+  .dartfield{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+  .dart{position:absolute;pointer-events:auto;cursor:pointer;width:54px;height:54px;opacity:.92}
+  .dart:hover{opacity:1}
+  .dart-spr,.ok-spr{position:absolute;inset:0;width:54px;height:54px;image-rendering:pixelated;background-repeat:no-repeat}
+  .dart-spr{background-image:url('data:image/png;base64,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');background-size:270px 54px;background-position:0 0}
+  .ok-spr{background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAYAAAD9qabkAAAAAXNSR0IArs4c6QAABFxJREFUeJztm79u4kAQxj+fTqLfgjpSkOLCNO78DBRp/AA8Qwpqaoo8Aw9Ac8U9gzs3UBApSNQU7qn2inisYYNz2LBjJ8xPQiIEef99M9/s2gCKoiiKoiiKoiiKoiiKoihKPesksV33QVHa8qvrDvwEVnHsLQmsk8Suk8T6bEO5X65OAPfugG/Ho9frj7MsoPeaBJRbc1UCuPfglxq/JoF6VnEsVh1RW33VPfWrSf+urgB8OyDRdNL7ukhteRoMqveaBD4jud5vx2O1NZNq8yv4FnGdJJYbxv9onQDWSWKlgp+4RPg0GW/Ho/e9ua9rn2OcZQElgTTPAaAX4usS6USY5nkVWNLar9MbaZ361CT4cU0CkJ4AlC5Ys+iWMjLvF1+wWzPOMoyzjILROySANM8RGYN0NEJkTC+TgGRZzpFOyhIxwCsNZ3zWNYE2ev82dwHGWRbQhJO4ImMsBcE4yyAV/ABsZAzoJZEExlkWjLMMkTGYhCEAYBKGVRLow7agq8AnmrpfG7iuWCXmZczk7vxVzq8lE5jv95/61YTfbTtHToQyEDdFAQDeF4CIjLFh2T4AlO1T37z2IzIGoTF4HA6xOxw+te+b3eGAl9kMr4sFQmOwKYqTJJDmebCKY+t7HohzQc/PLHyR5jlWcQwIBb/bdnSqP0t9eRoMvPaHm8DjcIj5dtv6Wm07ad0g2BYFNkWBdZJ4Hfwqju18v6/aRhkQq/d3rOL4psFPJZdb6s33e0zCEM/TKf4sl/i73WJTFCICJMen8ZdtV4Hgcs181Ln5GfGftO87AMBMJ/pIgJA0HzAD4vqfPzxU/6cEeKt5YMm9MqCX2Qx/lstK/23m4KotwONwiOfptApEwucJKQl6yxx3Wwrh1o5Hi3fOzXaHQzX5kpDItkVRBX8d18zHOknsuXFzAU7CEKGzDZJwfkqC6WhEf6OLQ9E6/YOZxq3iIM3zoFzPSv+viwXgxEJTLhYId0MuArcCcJ3o1pmwxHIHwocLeXUAfsBY54C+S27uyGXABaXwAzhiu+V8O9etSlCnAoKQC1vugK+LRaW9Lragjv5F26f3VHmjxbo3SgDOIduXZSDHU2DwzCpa/rnt07h9JgC3HJfa33PKe8y1yd/3OtAc0BZsdzhU2yCqjATnxbr670CHJ+cO8JUA6u75dyFC9CQYJPvilpHSB15nEBc/3wODHcSe23tLzE95yMo/6jwW2iSBi77Yp4CTvNffp/40fcJLAmdLIlL9MJHTRwH/jmQCgL8tbqu+oMU6NDoEZAcRndK3x2Il+tO34JfCDX42DwE3MK7LLp7SlGzP5ZqxX5QA+hL4cB4IQg8qgPIBnUDi9Luv+Bx7mufB02CANM8DCrS6gCMtdB2QXcDH3pffKHiDnjjrg/vfMxK/jGtzfYkA+Cn6+zaPAnMo23Xt/veORNXTxs2lKoB7rvoU5cf95Lop9z5+RVEURVEURVEURVEURVEURVEURVF6yT9WBeiYBIbMdgAAAABJRU5ErkJggg==');background-size:432px 54px;background-position:0 0;opacity:0;transition:opacity .1s}
+  .dart:hover .ok-spr{opacity:1}
+  .dart.hit{cursor:default}
+  .dart.hit .dart-spr{animation:dartShatter .42s steps(4) forwards}
+  .dart.hit .ok-spr{opacity:1;animation:okShatter .42s steps(7) forwards}
+  @keyframes dartShatter{from{background-position-x:-54px}to{background-position-x:-270px}}
+  @keyframes okShatter{from{background-position-x:-54px}to{background-position-x:-432px}}
+  .score{position:fixed;right:16px;bottom:14px;z-index:6;font-family:'Press Start 2P';font-size:9px;color:var(--muted);pointer-events:none;letter-spacing:.5px}
+  .score b{color:var(--red-bright)}
+
+  a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:8px}
+  @media (max-width:560px){.nav-links a:not(.nav-cta){display:none}.games-head{align-items:flex-start}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+
+</style></head><body>
+<nav><div class="wrap nav-inner">
+  <a class="brand" href="index.html"><span class="dot"></span><span class="name">BUGA</span></a>
+  <div class="nav-links">
+    <a class="" href="yakinda.html">Yakında</a>
+    <a class="" href="cikmis.html">Çıkmış Oyunlar</a>
+    <a class="nav-cta" href="iletisim.html">İletişim</a>
+  </div>
+</div></nav><header class="hero" id="top"><div class="wrap">
+  <span class="eyebrow">BAĞIMSIZ OYUN STÜDYOSU</span>
+  <h1>BUGA</h1>
+  <p>Oynaması keyifsiz ama oynamaktan vazgeçemeyeceğiniz oyunların adresiyiz. <b>Parlak fikirlerimiz sizi de aydınlatabilir</b> :)</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="yakinda.html">Yakında Çıkacaklar →</a>
+    <a class="btn btn-ghost" href="cikmis.html">Çıkmış Oyunlar</a>
+  </div>
+</div></header>
+<section class="games" id="oyunlar"><div class="wrap">
+  <div class="games-head">
+    <div><h2>Oyunlar</h2><span class="sub">Üzerinde çalıştığımız ve yayınladığımız projeler.</span></div>
+    <div class="tabs" role="tablist">
+      <div class="tab-bg" id="tabBg"></div>
+      <button class="tab active" role="tab" onclick="setTab('soon')" id="tab-soon"><span>Yakında Çıkacak<b class="count">2</b></span></button>
+      <button class="tab" role="tab" onclick="setTab('out')" id="tab-out"><span>Çıkmış Oyunlar<b class="count">1</b></span></button>
+    </div>
+  </div>
+  <div class="panel active" id="panel-soon"><div class="grid"><article class="card">
+  <div class="thumb" style="background:linear-gradient(135deg,#2A0E0E,#4A1414)"><span class="badge soon">YAKINDA</span><img class="cover" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAABM1JREFUeJztW79rHEcU/jZ4ZWmRHaWxwZVat2mOVOqS5gIXDAkCwbqwMTY4hTgIgbhKIAQONQanSKMDwZEqV1wTd1feX2BIFTcG2yDss9g9aw3r4jR7s7Ozs/N7ZdAH5rR782O/7715783sOejH3RwOMRhO8PKffam26fy4dL0dH6Ifdx092RKfOR0dQD/u4vp3B8I26fy4FfIAcMn5DBwR/h/e5rbbjg9LfXwgcL0EaAyGE6l2vsjDlwfQEMWDdH5c8gIf8CKArOXZ9j48wXkQHAwnGM8SjGeJdB/SXlU4HTgXgMZ4ltRmBDYL+IJTAYj1adSJsB0fYjs+LLX34QXegyAN1uoqy8QWWhFgPEtwvRNV7rUBawKouqoKYd7YtjKEsQDk4VhC6SLE7k5oOjwAYDTNsLGele71zjzIVAijIFhHXha9TlQQUQWZ0zRIagvAi/A0NtYzjKZZLcFeJ0Ke58jzXNiGZ30applCS4Am8k0g5AlEIshgNM20RVCOASbkCUmaPEGe5wiCANBYUsTbdndC5ZjgNA2ulsEyGI6mS1cOgqAiQhAExfd0e5H7E6SLUKodD0oC6FifiED+xpmFaRGCIDgbd/k9214G6SLU8gLpGMCSTxch0oVcmttYL1uyKQaw7WXGJ1CNB1IC8MgDsJbnb917zr1/8+Bh6ZMHXvBUEcHrbpCHW/eeY+uLa9zvnu0/xs2Dh8WnCLoxoFEA05QnAiH/1Zf1nvRs/3HpkwfikTpLQdsDdFIODZr8ne/1k1E/7hotRaEALq1vgzwPql6g7AGykb8JLsgTqMSDWgFE1qfdvx93tcpYmnxdFhCh14mknqHJC5Q8gLa+bu3N1gAkFvz1d/3GqQkmmyEtHySVmmkdwAbCuz+o9RdtxzfWM6nlKvQA1iKkQiP/RtOsmFzVeiZZgMwlOm6XLdZqZ+7HXQyGE/Q6kTATpIuQK4Kojw552bHBIS9K18LZSUdacdGEZPeWLsJiR8fro0KezE1vkHiFDw0Z4gRS8tcJwT4AveaIGDzxeOTZTMASp+erI65zTqj1dpgXfMienLYOLcjuTojk35+L6/ByhEs7vwAAPkx/Q/Z+NVb0ze8YzxLuPp93z+SAVCsLsB6BM0vRItQJgdMTAEB2eoJs8uPq/tpmaQ42grPX9NwmJblRKUYmHgwnxbqjXbYO4ZVrJYuLwBKno7qNdwPWatFVJigLUcnFa5sV8uHlCNm7V8X3PLAC2zqLsF6M1wlR4PSk4gHZ+6SROIkJtuHsUJQVYjxLgDe/8j3g8xvIXv+3vFjbxHiWCNOoTTh/OUoTeLr1CF+/+qnqAW9fLD3g9ARPtx5V+sHiLpSFFQHIbkzGWtG3y5Md3rE4AIxnfzSOYXoYQ8P7maBIpKZK0wVaORQl7wUIVu8FqnBJHufhVFgE1+TR5k9kaC/wFfB4aPU3QoS4T8IsvAnQJkkRnAlwXgmzsCqAyY8c2oI1AcgR2v0HD4p77+bzSrujo6PaIsa0vw6cxoArV6+22l8GXusAnkV99ufhXBdCPnAhQNsP0DYuBLA1kI//3eFiLqseQOdwV9jb27M6nrclYCOFuagLLmJA2w/QNrwIYKuC++QrwaaNTD/u4s8nT3w+0qezBFxYHwA+Age8r52sY9yXAAAAAElFTkSuQmCC" alt="Muavin"></div>
+  <div class="card-body"><h3>Muavin</h3><p>Bir dolmuş muavininin günlük telaşı. Yolcuya bilet kes, parayı dağıt, durakta inecek var diye kapıya vur — hepsi zamanında.</p><div class="tags"><span class="pill">Android</span><span class="pill">Arcade</span><span class="pill">Tek el</span></div></div>
+</article>
+<article class="card">
+  <div class="thumb" style="background:linear-gradient(135deg,#1A1010,#301818)"><span class="badge soon">YAKINDA</span><span class="glyph">🎮</span></div>
+  <div class="card-body"><h3>Yeni Proje</h3><p>Buraya bir sonraki oyununun adını, kısa tanıtımını ve görselini ekleyeceğiz. Şimdilik yer tutucu.</p><div class="tags"><span class="pill">Yer tutucu</span></div></div>
+</article></div></div>
+  <div class="panel" id="panel-out"><div class="grid"><article class="card">
+  <div class="thumb" style="background:linear-gradient(135deg,#3A1010,#5A1818)"><span class="badge out">ÇIKTI</span><span class="glyph">🕹️</span></div>
+  <div class="card-body"><h3>İlk Oyun</h3><p>İlk yayınlanan oyunun buraya gelecek. Mağaza linki, ekran görüntüsü ve oynanış videosu eklenebilir.</p><div class="tags"><span class="pill">Yer tutucu</span><span class="pill">Google Play</span></div></div>
+</article></div></div>
+</div></section><footer><div class="wrap foot-inner">
+  <div><div class="foot-brand">BUGA</div><div style="font-size:13px;margin-top:8px">© 2026 · Bağımsız oyun stüdyosu</div></div>
+  <div class="foot-links"><a href="iletisim.html">E-posta</a><a href="#">Instagram</a><a href="#">X / Twitter</a><a href="#">YouTube</a></div>
+</div></footer><script>
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+
+  var field=document.createElement('div');
+  field.className='dartfield';
+  document.body.appendChild(field);
+
+  var scoreBox=document.createElement('div');
+  scoreBox.className='score';
+  scoreBox.innerHTML='\uD83C\uDFAF <b>0</b> dart vuruldu';
+  document.body.appendChild(scoreBox);
+  var scoreVal=scoreBox.querySelector('b');
+  var score=0;
+
+  var darts=[];
+  var maxDarts=Math.max(5,Math.floor(window.innerWidth/170));
+
+  function spawn(){
+    if(darts.length>=maxDarts) return;
+    var el=document.createElement('div');
+    el.className='dart';
+    var d=document.createElement('div'); d.className='dart-spr';
+    var o=document.createElement('div'); o.className='ok-spr';
+    el.appendChild(d); el.appendChild(o);
+
+    var W=window.innerWidth, H=window.innerHeight;
+    var x,y,vx,vy;
+    if(Math.random()<0.5){              // sağdan
+      x=W+40; y=20+Math.random()*(H-120);
+      vx=-(0.8+Math.random()*1.4); vy=(Math.random()-0.5)*0.4;
+    }else{                              // üstten
+      y=-50; x=30+Math.random()*(W-120);
+      vy=(0.7+Math.random()*1.2); vx=(Math.random()-0.5)*0.4;
+    }
+    el.style.left=x+'px'; el.style.top=y+'px';
+    el._x=x; el._y=y; el._vx=vx; el._vy=vy; el._dead=false;
+
+    el.addEventListener('click',function(){ hit(el); });
+    field.appendChild(el);
+    darts.push(el);
+  }
+
+  function hit(el){
+    if(el._dead) return;
+    el._dead=true;
+    el.classList.add('hit');
+    score++; scoreVal.textContent=score;
+    setTimeout(function(){
+      el.remove();
+      var i=darts.indexOf(el);
+      if(i>-1) darts.splice(i,1);
+    },440);
+  }
+
+  var last=performance.now();
+  function loop(now){
+    var dt=(now-last)/16; last=now;
+    var W=window.innerWidth, H=window.innerHeight;
+    for(var i=darts.length-1;i>=0;i--){
+      var el=darts[i];
+      if(el._dead) continue;
+      el._x+=el._vx*dt; el._y+=el._vy*dt;
+      el.style.left=el._x+'px'; el.style.top=el._y+'px';
+      if(el._x<-90 || el._y>H+90 || el._x>W+200){
+        el.remove(); darts.splice(i,1);
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  setInterval(spawn,640);
+  spawn(); spawn();
+  requestAnimationFrame(loop);
+})();
+
+</script><script>
+  function setTab(w){var s=w==='soon';
+    document.getElementById('panel-soon').classList.toggle('active',s);
+    document.getElementById('panel-out').classList.toggle('active',!s);
+    document.getElementById('tab-soon').classList.toggle('active',s);
+    document.getElementById('tab-out').classList.toggle('active',!s);move();}
+  function move(){var a=document.querySelector('.tab.active'),b=document.getElementById('tabBg');
+    b.style.width=a.offsetWidth+'px';b.style.transform='translateX('+(a.offsetLeft-6)+'px)';}
+  window.addEventListener('load',move);window.addEventListener('resize',move);
+</script>
+</body></html>
